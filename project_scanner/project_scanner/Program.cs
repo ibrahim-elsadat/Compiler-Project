@@ -11,34 +11,28 @@ namespace project_scanner
     {
         static int error = 0;
         
-        public static void func1(string word, int y, Dictionary<string, string> keywords)
+        public static void func1(string word, int y, string tokenType)
         {
-            Console.WriteLine("Line : " + y + "   Token Text: " + word + "  Token Type: " + keywords[word]);
+            Console.WriteLine("Line : " + y + "   Token Text: " + word + "  Token Type: " + tokenType);
         }
         public static void func2(string word, int y)
         {
-            Boolean b = false;
-            //Console.WriteLine(word);
+            bool isConstant = true;
             for (int p = 0; p < word.Length; p++)
             {
-                if (char.IsNumber(word[p]))
+                if (!char.IsNumber(word[p]))
                 {
-                    b = true;
-                }
-                else
-                {
-                    b = false;
+                    isConstant = false;
                     break;
                 }
             }
-            //Console.WriteLine(b);
-            if (b == true)
+            if (isConstant && word.Length > 0)
             {
                 Console.WriteLine("Line : " + y + "   Token Text: " + word + "  Token Type: " + "Constant");
             }
             else
             {
-                if (!char.IsNumber(word[0]))
+                if (word.Length > 0 && !char.IsNumber(word[0]))
                 {
                     Console.WriteLine("Line : " + y + "   Token Text: " + word + "  Token Type: " + "Identifier");
                 }
@@ -48,6 +42,25 @@ namespace project_scanner
                     error++;
                 }
             }
+        }
+
+        // Optimization: Helper to process words and reduce dictionary lookups
+        // Using StringBuilder to reduce allocations
+        private static void ProcessWord(StringBuilder wordBuilder, int y, Dictionary<string, string> keywords, ref int state)
+        {
+            if (wordBuilder.Length == 0) return;
+            string word = wordBuilder.ToString();
+            string type;
+            if (keywords.TryGetValue(word, out type))
+            {
+                func1(word, y, type);
+            }
+            else
+            {
+                func2(word, y);
+                state = 0;
+            }
+            wordBuilder.Clear();
         }
         public static Boolean check1(char l)
         {
@@ -59,15 +72,15 @@ namespace project_scanner
         }
         public static Boolean check2(char l1, char l2)
         {
-            if ((l1 == '-' && 2 == '>') || (l1 == '&' && l2 == '&') || (l1 == '|' && l2 == '|'))
+            if ((l1 == '-' && l2 == '>') || (l1 == '&' && l2 == '&') || (l1 == '|' && l2 == '|'))
             {
                 return true;
             }
-            if ((l1 == '=' && l2 == '=') || (l1== '!' && l2 == '=') || (l1 == '<' && l2 == '=') || (l1 == '>' && l2 == '='))
+            if ((l1 == '=' && l2 == '=') || (l1 == '!' && l2 == '=') || (l1 == '<' && l2 == '=') || (l1 == '>' && l2 == '='))
             {
                 return true;
             }
-                return false;
+            return false;
         }
         public enum State
         {
@@ -201,15 +214,14 @@ namespace project_scanner
             tranTable[(int)State.CO, 28] = (int)State.CQ;
             tranTable[(int)State.CQ, 34] = (int)State.CR;
 
-            Boolean b = false;
             int state = 0;
-            string word = "";
+            StringBuilder wordBuilder = new StringBuilder();
             string line;
             StreamReader file = null;
 
             try
             {
-                file = new StreamReader(@"A:\A\project_scanner\Compiler-Project\project_scanner\project_scanner\code.txt");
+                file = new StreamReader("code.txt");
                 for (int y = 1; (line = file.ReadLine()) != null; y++)
                 {
                     for (int i = 0; i < line.Length; i++)
@@ -218,155 +230,66 @@ namespace project_scanner
                         {
                             if (!char.IsPunctuation(line[i]) && check1(line[i]))
                             {
-                                //0
-                                if (state != -1 && chars.IndexOf(line[i]) != -1)
+                                int charIdx = chars.IndexOf(line[i]);
+                                if (state != -1 && charIdx != -1)
                                 {
-                                    if (tranTable[state, chars.IndexOf(line[i])] == -1)
+                                    int nextState = tranTable[state, charIdx];
+                                    if (nextState == -1)
                                     {
-                                        word += line[i];
+                                        wordBuilder.Append(line[i]);
                                         continue;
                                     }
                                     else
                                     {
-                                        state = tranTable[state, chars.IndexOf(line[i])];
-                                        word += line[i];
+                                        state = nextState;
+                                        wordBuilder.Append(line[i]);
                                     }
                                 }
                                 else
                                 {
-                                    word += line[i];
+                                    wordBuilder.Append(line[i]);
                                     continue;
                                 }
                             }
-
                             else
                             {
-                                if(line[i] == '_')
+                                if (line[i] == '_')
                                 {
-                                    word += line[i];
+                                    wordBuilder.Append(line[i]);
                                     continue;
                                 }
-                                if (word != "")
+                                ProcessWord(wordBuilder, y, keywords, ref state);
+
+                                if (i != line.Length - 1)
                                 {
-                                    if (keywords.ContainsKey(word))
+                                    if (check2(line[i], line[i + 1]))
                                     {
-                                        func1(word, y, keywords);
+                                        wordBuilder.Append(line[i]);
+                                        wordBuilder.Append(line[i + 1]);
+                                        i += 1;
+                                        ProcessWord(wordBuilder, y, keywords, ref state);
+                                        continue;
                                     }
-                                    else
-                                    {
-                                        func2(word, y);
-                                        state = 0;
-                                    }
-                                    word = "";
-                                    if (i != line.Length - 1)
-                                    {
-                                        if (check2(line[i], line[i + 1]))
-                                        {
-                                            word += line[i];
-                                            word += line[i + 1];
-                                            i += 1;
-                                            if (keywords.ContainsKey(word))
-                                            {
-                                                func1(word, y, keywords);
+                                }
 
-                                            }
-                                            else
-                                            {
-                                                func2(word, y);
-                                                state = 0;
-                                            }
-                                            word = "";
-                                            continue;
-                                        }
-                                        
-                                    }
-                                    
-                                    word = "" + line[i];
-                                    if (keywords.ContainsKey(word))
-                                    {
-                                        func1(word, y, keywords);
-
-                                    }
-                                    else
-                                    {
-                                        func2(word, y);
-                                        state = 0;
-                                    }
-                                    if (line[i] == ';')
-                                    {
-                                        y+=1;
-                                    }
-                                    word = "";
+                                wordBuilder.Append(line[i]);
+                                if (line[i] == ';')
+                                {
+                                    ProcessWord(wordBuilder, y, keywords, ref state);
+                                    y += 1;
                                 }
                                 else
                                 {
-                                    if (i != line.Length - 1)
-                                    {
-                                        if (check2(line[i], line[i+1]))
-                                        {
-                                            word += line[i];
-                                            word += line[i + 1];
-                                            i += 1;
-                                            if (keywords.ContainsKey(word))
-                                            {
-                                                func1(word, y, keywords);
-
-                                            }
-                                            else
-                                            {
-                                                func2(word, y);
-                                                state = 0;
-                                            }
-                                            word = "";
-                                            continue;
-                                        }
-                                    }
-                                    word += line[i];
-                                    if (keywords.ContainsKey(word))
-                                    {
-                                        func1(word, y, keywords);
-
-                                    }
-                                    else
-                                    {
-                                        func2(word, y);
-                                        state = 0;
-                                    }
-                                    word = "";
+                                    ProcessWord(wordBuilder, y, keywords, ref state);
                                 }
                             }
                         }
                         else
                         {
-                            if (word != "")
-                            {
-                                if (keywords.ContainsKey(word))
-                                {
-                                    func1(word, y, keywords);
-
-                                }
-                                else
-                                {
-                                    func2(word, y);
-                                    state = 0;
-                                }
-                            }
-                            word = "";
+                            ProcessWord(wordBuilder, y, keywords, ref state);
                         }
                     }
-                    if (word != "")
-                    {
-                        if (keywords.ContainsKey(word))
-                        {
-                            func1(word, y, keywords);
-
-                        }
-                        else
-                        {
-                            func2(word, y);
-                            state = 0;
-                        }
-                    }
+                    ProcessWord(wordBuilder, y, keywords, ref state);
                 }
             }
             finally
@@ -375,7 +298,6 @@ namespace project_scanner
                     file.Close();
             }
             Console.WriteLine("\nTotal NO of errors: "+error+"\n");
-            Console.ReadLine();
         }
 
     }
