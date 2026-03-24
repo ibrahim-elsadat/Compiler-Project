@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "i5eO+/p9YBc=",
+  "success": true,
+  "projectFilePath": "/app/project_scanner/project_scanner/project_scanner.csproj",
+  "expectedPackageFiles": [
+    "/home/jules/.nuget/packages/microsoft.netcore.app.host.linux-x64/8.0.24/microsoft.netcore.app.host.linux-x64.8.0.24.nupkg.sha512"
+  ],
+  "logs": []
+}
