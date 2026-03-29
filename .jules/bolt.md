@@ -1,0 +1,3 @@
+## 2025-05-14 - [C# Scanner Performance Optimizations]
+**Learning:** In tight loops, replacing `String.IndexOf` (O(N)) with a precomputed `int[256]` lookup table (O(1)) significantly improves performance when classifying characters against a constant character set. Additionally, using `Dictionary.TryGetValue` instead of `ContainsKey` followed by indexer access avoids redundant hash calculations and dictionary traversals. Passing the pre-resolved value to downstream functions further reduces lookups.
+**Action:** Always prefer precomputed lookup tables for character classification in parsers/scanners and use `TryGetValue` for single-pass dictionary access.

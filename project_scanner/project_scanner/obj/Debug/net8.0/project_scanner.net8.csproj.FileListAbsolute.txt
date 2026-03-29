@@ -1,0 +1,14 @@
+/app/project_scanner/project_scanner/obj/Debug/net8.0/project_scanner.net8.GeneratedMSBuildEditorConfig.editorconfig
+/app/project_scanner/project_scanner/obj/Debug/net8.0/project_scanner.net8.csproj.CoreCompileInputs.cache
+/app/project_scanner/project_scanner/obj/Debug/net8.0/project_scanner.net8.sourcelink.json
+/app/project_scanner/project_scanner/bin/Debug/net8.0/project_scanner.net8
+/app/project_scanner/project_scanner/bin/Debug/net8.0/project_scanner.net8.dll.config
+/app/project_scanner/project_scanner/bin/Debug/net8.0/project_scanner.net8.deps.json
+/app/project_scanner/project_scanner/bin/Debug/net8.0/project_scanner.net8.runtimeconfig.json
+/app/project_scanner/project_scanner/bin/Debug/net8.0/project_scanner.net8.dll
+/app/project_scanner/project_scanner/bin/Debug/net8.0/project_scanner.net8.pdb
+/app/project_scanner/project_scanner/obj/Debug/net8.0/project_scanner.net8.dll
+/app/project_scanner/project_scanner/obj/Debug/net8.0/refint/project_scanner.net8.dll
+/app/project_scanner/project_scanner/obj/Debug/net8.0/project_scanner.net8.pdb
+/app/project_scanner/project_scanner/obj/Debug/net8.0/project_scanner.net8.genruntimeconfig.cache
+/app/project_scanner/project_scanner/obj/Debug/net8.0/ref/project_scanner.net8.dll
