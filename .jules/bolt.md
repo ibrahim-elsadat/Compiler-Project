@@ -1,0 +1,3 @@
+## 2025-05-15 - [Scanner Loop Optimization]
+**Learning:** Character classification using `string.IndexOf(c)` in tight loops (O(N)) is a significant bottleneck that can be replaced with a precomputed `int[256]` lookup table for O(1) access. Additionally, redundant dictionary lookups with `ContainsKey` followed by indexer access can be avoided using `TryGetValue`. Console output via `Console.WriteLine` can mask logic-level optimizations during benchmarking and should be suppressed to measure pure logic performance.
+**Action:** Always use lookup tables for character-level classification and `TryGetValue` for dictionary lookups in performance-critical paths. Suppress I/O when benchmarking core logic.
