@@ -1,0 +1,3 @@
+## 2026-04-04 - Optimized Lexical Scanner Core
+**Learning:** Significant performance gains in lexical scanners can be achieved by replacing O(N) string lookups (like `chars.IndexOf`) with O(1) array lookups for character classification, and by using `TryGetValue` to minimize dictionary hash lookups. Additionally, console output is a major bottleneck that can mask these improvements if not suppressed during benchmarking.
+**Action:** Always check for character-level classification loops and dictionary access patterns in performance-critical code. Use precomputed lookup tables for character sets and `TryGetValue` for dictionaries.
