@@ -1,0 +1,3 @@
+## 2025-04-11 - Optimized character classification and dictionary lookups
+**Learning:** Replacing O(N) string searches (IndexOf) with O(1) lookup tables and using TryGetValue to avoid redundant dictionary lookups significantly improves lexical scanner performance. Fixed a logic bug in check2 where a constant '2' was being compared instead of the parameter 'l2'. Corrected tranTable size to prevent potential IndexOutOfRangeException for the last state.
+**Action:** Always prefer O(1) lookups for character classification in performance-critical loops. Use TryGetValue for dictionaries when the value is needed after a existence check.
