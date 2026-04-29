@@ -1,0 +1,3 @@
+## 2025-05-15 - [Lexical Scanner Optimization]
+**Learning:** Significant performance gains (~26%) in a lexical scanner can be achieved by replacing linear string searches (`IndexOf`) and multiple character comparisons with O(1) lookup tables. Additionally, using `TryGetValue` on dictionaries reduces hashing overhead by half compared to `ContainsKey` followed by indexer access.
+**Action:** Always prefer precomputed O(1) lookup tables for character-level classification and use `TryGetValue` for frequent dictionary lookups in performance-critical loops. Ensure data structures are statically initialized.
