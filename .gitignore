@@ -1,0 +1,5 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+*.txt
+!project_scanner/project_scanner/code.txt
