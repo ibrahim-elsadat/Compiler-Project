@@ -1,0 +1,3 @@
+## 2025-05-15 - [Lexical Scanner Optimization]
+**Learning:** Console output via `Console.WriteLine` was a major bottleneck that masked logic-level optimizations. In the original code, the scanner performed O(N) string searches for every character and double lookups for keywords.
+**Action:** Implemented O(1) character classification via a lookup table and used `TryGetValue` for keyword lookups. To verify the impact, I used a benchmark flag to skip console I/O, which revealed the true performance gain of the algorithmic changes. Also fixed a bug in `check2` where `2 == '>'` was used instead of `l2 == '>'`.
