@@ -1,0 +1,8 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+*.txt
+!code.txt
+Benchmark.cs
+project_scanner_net8.csproj
+*.log
