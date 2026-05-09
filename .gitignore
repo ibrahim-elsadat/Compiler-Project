@@ -1,0 +1,8 @@
+[Bb]in/
+[Oo]bj/
+*.bak
+large_code.txt
+current_output.txt
+expected_output.txt
+code.txt
+scanner.csproj
