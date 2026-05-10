@@ -1,0 +1,8 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+*.txt
+!project_scanner/project_scanner/code.txt
+*.csproj
+!project_scanner/project_scanner/project_scanner.csproj
+!project_scanner/project_scanner/project_scanner_bolt.csproj
