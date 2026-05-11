@@ -1,0 +1,8 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.log
+code_large.txt
+project_scanner/project_scanner/project_scanner_bolt.csproj
