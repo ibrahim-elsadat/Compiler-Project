@@ -4,96 +4,44 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.IO;
+using System.Diagnostics;
 
 namespace project_scanner
 {
     class Program
     {
         static int error = 0;
-        
-        public static void func1(string word, int y, Dictionary<string, string> keywords)
-        {
-            Console.WriteLine("Line : " + y + "   Token Text: " + word + "  Token Type: " + keywords[word]);
-        }
-        public static void func2(string word, int y)
-        {
-            Boolean b = false;
-            //Console.WriteLine(word);
-            for (int p = 0; p < word.Length; p++)
-            {
-                if (char.IsNumber(word[p]))
-                {
-                    b = true;
-                }
-                else
-                {
-                    b = false;
-                    break;
-                }
-            }
-            //Console.WriteLine(b);
-            if (b == true)
-            {
-                Console.WriteLine("Line : " + y + "   Token Text: " + word + "  Token Type: " + "Constant");
-            }
-            else
-            {
-                if (!char.IsNumber(word[0]))
-                {
-                    Console.WriteLine("Line : " + y + "   Token Text: " + word + "  Token Type: " + "Identifier");
-                }
-                else
-                {
-                    Console.WriteLine("Line : " + y + "   Error in Token Text: " + word);
-                    error++;
-                }
-            }
-        }
-        public static Boolean check1(char l)
-        {
-            if (l != '=' && l != '<' && l != '>' && l != '+' && l != '-' && l != '*' && l != '/' && l != ';' && l != '[' && l != ']' && l != '~')
-            {
-                return true;
-            }
-            return false;
-        }
-        public static Boolean check2(char l1, char l2)
-        {
-            if ((l1 == '-' && 2 == '>') || (l1 == '&' && l2 == '&') || (l1 == '|' && l2 == '|'))
-            {
-                return true;
-            }
-            if ((l1 == '=' && l2 == '=') || (l1== '!' && l2 == '=') || (l1 == '<' && l2 == '=') || (l1 == '>' && l2 == '='))
-            {
-                return true;
-            }
-                return false;
-        }
-        public enum State
-        {
-            A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
-            AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ,
-            AR, AS, AT, AU, AV, AW, AX, AY, AZ, BA, BB, BC, BD, BE, BF, BG, BH,
-            BI, BJ, BK, BL, BM, BN, BO, BP, BQ, BR, BS, BT, BU, BV, BW, BX, BY, BZ,
-            CA, CB, CC, CD, CE, CF, CG, CH, CI, CJ, CK, CL, CM, CN, CO, CP, CQ, CR
-        }
 
-        static void Main(string[] args)
+        private static readonly Dictionary<string, string> keywords = new Dictionary<string, string>()
         {
-            Dictionary<string, string> keywords = new Dictionary<string, string>()
-            {
-                {"If", "Condition" }, {"Else", "Condition"}, {"Iow", "Integer"}, {"SIow", "SInteger"}, {"Chlo", "Character"}, {"Chain", "String"},
-                { "Iowf", "Float"}, {"SIowf", "SFloat" }, {"Worthless", "Void"}, {"Loopwhen", "Loop"}, {"Iteratewhen", "Loop"}, {"Turnback", "Return"},
-                { "Stop", "Break"}, { "Loli", "Struct"}, {"+", "Arithmetic Operation" }, {"-", "Arithmetic Operation"}, {"*", "Arithmetic Operation"},
-                { "/", "Arithmetic Operation"}, { "&&", "Logic operators"}, {"||", "Logic operators"}, { "~", "Logic operators"}, {"==", "relational operators" },
-                { "<", "relational operators"}, {">", "relational operators"}, { "!=", "relational operators"}, {"<=", "relational operators"},
-                { ">=", "relational operators"}, { "=", "Assignment operator"}, { "->", "Access Operator"}, {"{", "Braces"}, { "}", "Braces"},
-                { "[", "Braces"}, { "]", "Braces"}, { "'", "Quotation Mark"}, { "\"", "Quotation Mark"}, { "\\d+", "Constant"}, { "Include", "Inclusion"},
-                {"(", "Braces"}, { ")", "Braces"}, { ";", "semicolon"}
-            };
-            String chars = "!\"#&'-/<=>@BCDEILPSTW[\\]abcdefhiklnoprstuw{}~";
-            int[,] tranTable = new int[95, 45];
-            for (int x = 0; x < 95; x++)
+            {"If", "Condition" }, {"Else", "Condition"}, {"Iow", "Integer"}, {"SIow", "SInteger"}, {"Chlo", "Character"}, {"Chain", "String"},
+            { "Iowf", "Float"}, {"SIowf", "SFloat" }, {"Worthless", "Void"}, {"Loopwhen", "Loop"}, {"Iteratewhen", "Loop"}, {"Turnback", "Return"},
+            { "Stop", "Break"}, { "Loli", "Struct"}, {"+", "Arithmetic Operation" }, {"-", "Arithmetic Operation"}, {"*", "Arithmetic Operation"},
+            { "/", "Arithmetic Operation"}, { "&&", "Logic operators"}, {"||", "Logic operators"}, { "~", "Logic operators"}, {"==", "relational operators" },
+            { "<", "relational operators"}, {">", "relational operators"}, { "!=", "relational operators"}, {"<=", "relational operators"},
+            { ">=", "relational operators"}, { "=", "Assignment operator"}, { "->", "Access Operator"}, {"{", "Braces"}, { "}", "Braces"},
+            { "[", "Braces"}, { "]", "Braces"}, { "'", "Quotation Mark"}, { "\"", "Quotation Mark"}, { "\\d+", "Constant"}, { "Include", "Inclusion"},
+            {"(", "Braces"}, { ")", "Braces"}, { ";", "semicolon"}
+        };
+
+        private static readonly string chars = "!\"#&'-/<=>@BCDEILPSTW[\\]abcdefhiklnoprstuw{}~";
+        private static readonly int[] charIdxLookup = new int[256];
+        private static readonly int[,] tranTable = new int[96, 45];
+        private static readonly bool[] check1Lookup = new bool[256];
+
+        static Program()
+        {
+            // Initialize char index lookup table for O(1) character classification
+            for (int i = 0; i < 256; i++) charIdxLookup[i] = -1;
+            for (int i = 0; i < chars.Length; i++) charIdxLookup[chars[i]] = i;
+
+            // Initialize check1 lookup table for O(1) operator exclusion check
+            for (int i = 0; i < 256; i++) check1Lookup[i] = true;
+            char[] operators = { '=', '<', '>', '+', '-', '*', '/', ';', '[', ']', '~' };
+            foreach (char op in operators) check1Lookup[op] = false;
+
+            // Initialize transition table
+            for (int x = 0; x < 96; x++)
             {
                 for (int y = 0; y < 45; y++)
                 {
@@ -200,8 +148,101 @@ namespace project_scanner
             tranTable[(int)State.CN, 38] = (int)State.CP;
             tranTable[(int)State.CO, 28] = (int)State.CQ;
             tranTable[(int)State.CQ, 34] = (int)State.CR;
+        }
 
+        public static void func1(string word, int y, string tokenType)
+        {
+            Console.WriteLine("Line : " + y + "   Token Text: " + word + "  Token Type: " + tokenType);
+        }
+        public static void func2(string word, int y)
+        {
             Boolean b = false;
+            //Console.WriteLine(word);
+            for (int p = 0; p < word.Length; p++)
+            {
+                if (char.IsNumber(word[p]))
+                {
+                    b = true;
+                }
+                else
+                {
+                    b = false;
+                    break;
+                }
+            }
+            //Console.WriteLine(b);
+            if (b == true)
+            {
+                Console.WriteLine("Line : " + y + "   Token Text: " + word + "  Token Type: " + "Constant");
+            }
+            else
+            {
+                if (!char.IsNumber(word[0]))
+                {
+                    Console.WriteLine("Line : " + y + "   Token Text: " + word + "  Token Type: " + "Identifier");
+                }
+                else
+                {
+                    Console.WriteLine("Line : " + y + "   Error in Token Text: " + word);
+                    error++;
+                }
+            }
+        }
+        public static Boolean check1(char l)
+        {
+            if (l < 256) return check1Lookup[l];
+            return true;
+        }
+        public static Boolean check2(char l1, char l2)
+        {
+            if ((l1 == '-' && l2 == '>') || (l1 == '&' && l2 == '&') || (l1 == '|' && l2 == '|'))
+            {
+                return true;
+            }
+            if ((l1 == '=' && l2 == '=') || (l1== '!' && l2 == '=') || (l1 == '<' && l2 == '=') || (l1 == '>' && l2 == '='))
+            {
+                return true;
+            }
+                return false;
+        }
+        public enum State
+        {
+            A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
+            AA, AB, AC, AD, AE, AF, AG, AH, AI, AJ, AK, AL, AM, AN, AO, AP, AQ,
+            AR, AS, AT, AU, AV, AW, AX, AY, AZ, BA, BB, BC, BD, BE, BF, BG, BH,
+            BI, BJ, BK, BL, BM, BN, BO, BP, BQ, BR, BS, BT, BU, BV, BW, BX, BY, BZ,
+            CA, CB, CC, CD, CE, CF, CG, CH, CI, CJ, CK, CL, CM, CN, CO, CP, CQ, CR
+        }
+
+        static void Main(string[] args)
+        {
+            bool isBenchmark = args.Length > 0 && args[0] == "--benchmark";
+            int iterations = isBenchmark ? 10000 : 1;
+
+            if (isBenchmark)
+            {
+                Console.SetOut(new StreamWriter(Stream.Null));
+            }
+
+            Stopwatch sw = Stopwatch.StartNew();
+            for (int iter = 0; iter < iterations; iter++)
+            {
+                error = 0;
+                RunScanner(args, isBenchmark);
+            }
+            sw.Stop();
+
+            if (isBenchmark)
+            {
+                var standardOutput = new StreamWriter(Console.OpenStandardOutput());
+                standardOutput.AutoFlush = true;
+                Console.SetOut(standardOutput);
+                Console.WriteLine($"Benchmark completed: {iterations} iterations in {sw.ElapsedMilliseconds}ms");
+            }
+        }
+
+        static void RunScanner(string[] args, bool isBenchmark)
+        {
             int state = 0;
             string word = "";
             string line;
@@ -209,48 +250,56 @@ namespace project_scanner
 
             try
             {
-                file = new StreamReader(@"A:\A\project_scanner\Compiler-Project\project_scanner\project_scanner\code.txt");
+                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "code.txt");
+                if (!File.Exists(path)) {
+                    path = "code.txt";
+                }
+                file = new StreamReader(path);
                 for (int y = 1; (line = file.ReadLine()) != null; y++)
                 {
                     for (int i = 0; i < line.Length; i++)
                     {
-                        if (line[i] != ' ')
+                        char currentChar = line[i];
+                        if (currentChar != ' ')
                         {
-                            if (!char.IsPunctuation(line[i]) && check1(line[i]))
+                            if (!char.IsPunctuation(currentChar) && check1(currentChar))
                             {
                                 //0
-                                if (state != -1 && chars.IndexOf(line[i]) != -1)
+                                int charIdx = currentChar < 256 ? charIdxLookup[currentChar] : -1;
+                                if (state != -1 && charIdx != -1)
                                 {
-                                    if (tranTable[state, chars.IndexOf(line[i])] == -1)
+                                    int nextState = tranTable[state, charIdx];
+                                    if (nextState == -1)
                                     {
-                                        word += line[i];
+                                        word += currentChar;
                                         continue;
                                     }
                                     else
                                     {
-                                        state = tranTable[state, chars.IndexOf(line[i])];
-                                        word += line[i];
+                                        state = nextState;
+                                        word += currentChar;
                                     }
                                 }
                                 else
                                 {
-                                    word += line[i];
+                                    word += currentChar;
                                     continue;
                                 }
                             }
 
                             else
                             {
-                                if(line[i] == '_')
+                                if(currentChar == '_')
                                 {
-                                    word += line[i];
+                                    word += currentChar;
                                     continue;
                                 }
+                                string tokenType;
                                 if (word != "")
                                 {
-                                    if (keywords.ContainsKey(word))
+                                    if (keywords.TryGetValue(word, out tokenType))
                                     {
-                                        func1(word, y, keywords);
+                                        func1(word, y, tokenType);
                                     }
                                     else
                                     {
@@ -260,14 +309,13 @@ namespace project_scanner
                                     word = "";
                                     if (i != line.Length - 1)
                                     {
-                                        if (check2(line[i], line[i + 1]))
+                                        if (check2(currentChar, line[i + 1]))
                                         {
-                                            word += line[i];
-                                            word += line[i + 1];
+                                            word = string.Concat(currentChar, line[i + 1]);
                                             i += 1;
-                                            if (keywords.ContainsKey(word))
+                                            if (keywords.TryGetValue(word, out tokenType))
                                             {
-                                                func1(word, y, keywords);
+                                                func1(word, y, tokenType);
 
                                             }
                                             else
@@ -281,10 +329,10 @@ namespace project_scanner
                                         
                                     }
                                     
-                                    word = "" + line[i];
-                                    if (keywords.ContainsKey(word))
+                                    word = currentChar.ToString();
+                                    if (keywords.TryGetValue(word, out tokenType))
                                     {
-                                        func1(word, y, keywords);
+                                        func1(word, y, tokenType);
 
                                     }
                                     else
@@ -292,7 +340,7 @@ namespace project_scanner
                                         func2(word, y);
                                         state = 0;
                                     }
-                                    if (line[i] == ';')
+                                    if (currentChar == ';')
                                     {
                                         y+=1;
                                     }
@@ -302,14 +350,13 @@ namespace project_scanner
                                 {
                                     if (i != line.Length - 1)
                                     {
-                                        if (check2(line[i], line[i+1]))
+                                        if (check2(currentChar, line[i+1]))
                                         {
-                                            word += line[i];
-                                            word += line[i + 1];
+                                            word = string.Concat(currentChar, line[i + 1]);
                                             i += 1;
-                                            if (keywords.ContainsKey(word))
+                                            if (keywords.TryGetValue(word, out tokenType))
                                             {
-                                                func1(word, y, keywords);
+                                                func1(word, y, tokenType);
 
                                             }
                                             else
@@ -321,10 +368,10 @@ namespace project_scanner
                                             continue;
                                         }
                                     }
-                                    word += line[i];
-                                    if (keywords.ContainsKey(word))
+                                    word = currentChar.ToString();
+                                    if (keywords.TryGetValue(word, out tokenType))
                                     {
-                                        func1(word, y, keywords);
+                                        func1(word, y, tokenType);
 
                                     }
                                     else
@@ -338,11 +385,12 @@ namespace project_scanner
                         }
                         else
                         {
+                            string tokenType;
                             if (word != "")
                             {
-                                if (keywords.ContainsKey(word))
+                                if (keywords.TryGetValue(word, out tokenType))
                                 {
-                                    func1(word, y, keywords);
+                                    func1(word, y, tokenType);
 
                                 }
                                 else
@@ -354,11 +402,12 @@ namespace project_scanner
                             word = "";
                         }
                     }
+                    string finalTokenType;
                     if (word != "")
                     {
-                        if (keywords.ContainsKey(word))
+                        if (keywords.TryGetValue(word, out finalTokenType))
                         {
-                            func1(word, y, keywords);
+                            func1(word, y, finalTokenType);
 
                         }
                         else
@@ -375,7 +424,10 @@ namespace project_scanner
                     file.Close();
             }
             Console.WriteLine("\nTotal NO of errors: "+error+"\n");
-            Console.ReadLine();
+            if (!isBenchmark)
+            {
+                Console.ReadLine();
+            }
         }
 
     }
