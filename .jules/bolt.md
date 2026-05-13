@@ -1,0 +1,3 @@
+## 2025-05-15 - Repository Hygiene and C# Scanner Optimization
+**Learning:** Modern .NET SDKs (like net8.0) in the sandbox generate build artifacts (bin/obj) that should never be committed. Transitioning from legacy .csproj to SDK-style projects is necessary for compilation but requires careful cleanup. Caching character lookups (O(1)) and using `TryGetValue` are effective for scanners.
+**Action:** Always add a `.gitignore` covering `bin/` and `obj/` before building. Use static constructors for pre-calculating transition tables and lookup maps. Reset global state (like error counters) when running benchmarks in a loop.
