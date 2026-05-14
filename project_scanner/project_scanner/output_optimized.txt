@@ -1,0 +1,27 @@
+Line : 1   Token Text: Worthless  Token Type: Void
+Line : 1   Token Text: decrease  Token Type: Identifier
+Line : 1   Token Text: (  Token Type: Braces
+Line : 1   Token Text: )  Token Type: Braces
+Line : 1   Token Text: {  Token Type: Braces
+Line : 2   Token Text: int  Token Type: Identifier
+Line : 2   Error in Token Text: 3num
+Line : 2   Token Text: =  Token Type: Assignment operator
+Line : 2   Token Text: 5  Token Type: Constant
+Line : 2   Token Text: ;  Token Type: semicolon
+Line : 4   Token Text: Loopwhen  Token Type: Loop
+Line : 4   Token Text: (  Token Type: Braces
+Line : 4   Token Text: counter  Token Type: Identifier
+Line : 4   Token Text: <  Token Type: relational operators
+Line : 4   Token Text: num  Token Type: Identifier
+Line : 4   Token Text: )  Token Type: Braces
+Line : 4   Token Text: {  Token Type: Braces
+Line : 5   Token Text: reg3  Token Type: Identifier
+Line : 5   Token Text: =  Token Type: Assignment operator
+Line : 5   Token Text: reg3  Token Type: Identifier
+Line : 5   Token Text: -  Token Type: Arithmetic Operation
+Line : 5   Token Text: 1  Token Type: Constant
+Line : 5   Token Text: ;  Token Type: semicolon
+Line : 6   Token Text: }  Token Type: Braces
+Line : 6   Token Text: }  Token Type: Braces
+
+Total NO of errors: 1
