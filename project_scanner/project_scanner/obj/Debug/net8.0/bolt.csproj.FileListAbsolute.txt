@@ -1,0 +1,14 @@
+/app/project_scanner/project_scanner/bin/Debug/net8.0/bolt
+/app/project_scanner/project_scanner/bin/Debug/net8.0/bolt.dll.config
+/app/project_scanner/project_scanner/bin/Debug/net8.0/bolt.deps.json
+/app/project_scanner/project_scanner/bin/Debug/net8.0/bolt.runtimeconfig.json
+/app/project_scanner/project_scanner/bin/Debug/net8.0/bolt.dll
+/app/project_scanner/project_scanner/bin/Debug/net8.0/bolt.pdb
+/app/project_scanner/project_scanner/obj/Debug/net8.0/bolt.GeneratedMSBuildEditorConfig.editorconfig
+/app/project_scanner/project_scanner/obj/Debug/net8.0/bolt.csproj.CoreCompileInputs.cache
+/app/project_scanner/project_scanner/obj/Debug/net8.0/bolt.sourcelink.json
+/app/project_scanner/project_scanner/obj/Debug/net8.0/bolt.dll
+/app/project_scanner/project_scanner/obj/Debug/net8.0/refint/bolt.dll
+/app/project_scanner/project_scanner/obj/Debug/net8.0/bolt.pdb
+/app/project_scanner/project_scanner/obj/Debug/net8.0/bolt.genruntimeconfig.cache
+/app/project_scanner/project_scanner/obj/Debug/net8.0/ref/bolt.dll
