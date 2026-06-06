@@ -1,0 +1,11 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.doccache
+baseline.txt
+optimized_output.txt
+code_large.txt
+project_scanner_bolt.csproj
