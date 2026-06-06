@@ -1,0 +1,3 @@
+## 2025-05-14 - [C# Lexical Scanner Optimization]
+**Learning:** The transition table array size `[95, 45]` in the original code was off-by-one, as the `State` enum had 96 members (A-Z, AA-AZ, BA-BZ, CA-CR), and `State.CR` has value 95. This caused an `IndexOutOfRangeException` when attempting to reach the final state. Additionally, legacy "quirks" like incrementing the line counter `y` on a semicolon `;` must be preserved to maintain bit-for-bit output parity with the original scanner.
+**Action:** Always verify enum ranges against array dimensions. When refactoring legacy scanners, use a `diff`-based verification on a baseline output to catch and preserve non-standard line-counting or tokenization behaviors.
