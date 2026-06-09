@@ -1,0 +1,84 @@
+                                    word = "";
+                                }
+                                else
+                                {
+                                    if (i != line.Length - 1)
+                                    {
+                                        if (check2(line[i], line[i+1]))
+                                        {
+                                            word += line[i];
+                                            word += line[i + 1];
+                                            i += 1;
+                                            if (keywords.ContainsKey(word))
+                                            {
+                                                func1(word, y, keywords);
+
+                                            }
+                                            else
+                                            {
+                                                func2(word, y);
+                                                state = 0;
+                                            }
+                                            word = "";
+                                            continue;
+                                        }
+                                    }
+                                    word += line[i];
+                                    if (keywords.ContainsKey(word))
+                                    {
+                                        func1(word, y, keywords);
+
+                                    }
+                                    else
+                                    {
+                                        func2(word, y);
+                                        state = 0;
+                                    }
+                                    word = "";
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if (word != "")
+                            {
+                                if (keywords.ContainsKey(word))
+                                {
+                                    func1(word, y, keywords);
+
+                                }
+                                else
+                                {
+                                    func2(word, y);
+                                    state = 0;
+                                }
+                            }
+                            word = "";
+                        }
+                    }
+                    if (word != "")
+                    {
+                        if (keywords.ContainsKey(word))
+                        {
+                            func1(word, y, keywords);
+
+                        }
+                        else
+                        {
+                            func2(word, y);
+                            state = 0;
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                if (file != null)
+                    file.Close();
+            }
+            Console.WriteLine("\nTotal NO of errors: "+error+"\n");
+            // Console.ReadLine();
+        }
+
+    }
+}
