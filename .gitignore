@@ -1,0 +1,14 @@
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.doccache
+baseline_output.txt
+clean_baseline.txt
+optimized_run.txt
+baseline_run.txt
+code_large.txt
+bolt_test.csproj
+benchmark.csproj
+Benchmark.cs
