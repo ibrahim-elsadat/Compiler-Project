@@ -1,0 +1,14 @@
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.doccache
+.vs/
+*.txt
+*.csproj
+!project_scanner/project_scanner/project_scanner.csproj
+!project_scanner/project_scanner/code.txt
+*.cs
+!project_scanner/project_scanner/Program.cs
+!project_scanner/project_scanner/Properties/AssemblyInfo.cs
