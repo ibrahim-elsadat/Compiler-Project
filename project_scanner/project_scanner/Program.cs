@@ -92,6 +92,10 @@ namespace project_scanner
                 {"(", "Braces"}, { ")", "Braces"}, { ";", "semicolon"}
             };
             String chars = "!\"#&'-/<=>@BCDEILPSTW[\\]abcdefhiklnoprstuw{}~";
+            int[] charIdxLookup = new int[256];
+            for (int j = 0; j < 256; j++) charIdxLookup[j] = -1;
+            for (int j = 0; j < chars.Length; j++) charIdxLookup[chars[j]] = j;
+
             int[,] tranTable = new int[95, 45];
             for (int x = 0; x < 95; x++)
             {
@@ -209,7 +213,7 @@ namespace project_scanner
 
             try
             {
-                file = new StreamReader(@"A:\A\project_scanner\Compiler-Project\project_scanner\project_scanner\code.txt");
+                file = new StreamReader("code.txt");
                 for (int y = 1; (line = file.ReadLine()) != null; y++)
                 {
                     for (int i = 0; i < line.Length; i++)
@@ -219,16 +223,17 @@ namespace project_scanner
                             if (!char.IsPunctuation(line[i]) && check1(line[i]))
                             {
                                 //0
-                                if (state != -1 && chars.IndexOf(line[i]) != -1)
+                                int charIdx = line[i] < 256 ? charIdxLookup[line[i]] : -1;
+                                if (state != -1 && charIdx != -1)
                                 {
-                                    if (tranTable[state, chars.IndexOf(line[i])] == -1)
+                                    if (tranTable[state, charIdx] == -1)
                                     {
                                         word += line[i];
                                         continue;
                                     }
                                     else
                                     {
-                                        state = tranTable[state, chars.IndexOf(line[i])];
+                                        state = tranTable[state, charIdx];
                                         word += line[i];
                                     }
                                 }
