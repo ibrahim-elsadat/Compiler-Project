@@ -216,25 +216,28 @@ namespace project_scanner
                     {
                         if (line[i] != ' ')
                         {
-                            if (!char.IsPunctuation(line[i]) && check1(line[i]))
+                            char c = line[i];
+                            if (!char.IsPunctuation(c) && check1(c))
                             {
                                 //0
-                                if (state != -1 && chars.IndexOf(line[i]) != -1)
+                                int charIdx;
+                                if (state != -1 && (charIdx = chars.IndexOf(c)) != -1)
                                 {
-                                    if (tranTable[state, chars.IndexOf(line[i])] == -1)
+                                    int nextState = tranTable[state, charIdx];
+                                    if (nextState == -1)
                                     {
-                                        word += line[i];
+                                        word += c;
                                         continue;
                                     }
                                     else
                                     {
-                                        state = tranTable[state, chars.IndexOf(line[i])];
-                                        word += line[i];
+                                        state = nextState;
+                                        word += c;
                                     }
                                 }
                                 else
                                 {
-                                    word += line[i];
+                                    word += c;
                                     continue;
                                 }
                             }
