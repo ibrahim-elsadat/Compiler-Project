@@ -10,6 +10,32 @@ namespace project_scanner
     class Program
     {
         static int error = 0;
+
+        // Precomputed O(1) lookup tables for character class indices and non-special character checks
+        private static readonly int[] charIdxLookup = CreateCharIdxLookup();
+        private static readonly bool[] check1Lookup = CreateCheck1Lookup();
+
+        private static int[] CreateCharIdxLookup()
+        {
+            string chars = "!\"#&'-/<=>@BCDEILPSTW[\\]abcdefhiklnoprstuw{}~";
+            int[] lookup = new int[256];
+            for (int i = 0; i < 256; i++)
+            {
+                lookup[i] = chars.IndexOf((char)i);
+            }
+            return lookup;
+        }
+
+        private static bool[] CreateCheck1Lookup()
+        {
+            bool[] lookup = new bool[256];
+            for (int i = 0; i < 256; i++)
+            {
+                char l = (char)i;
+                lookup[i] = (l != '=' && l != '<' && l != '>' && l != '+' && l != '-' && l != '*' && l != '/' && l != ';' && l != '[' && l != ']' && l != '~');
+            }
+            return lookup;
+        }
         
         public static void func1(string word, int y, Dictionary<string, string> keywords)
         {
@@ -51,11 +77,7 @@ namespace project_scanner
         }
         public static Boolean check1(char l)
         {
-            if (l != '=' && l != '<' && l != '>' && l != '+' && l != '-' && l != '*' && l != '/' && l != ';' && l != '[' && l != ']' && l != '~')
-            {
-                return true;
-            }
-            return false;
+            return l < 256 ? check1Lookup[l] : true;
         }
         public static Boolean check2(char l1, char l2)
         {
@@ -91,7 +113,6 @@ namespace project_scanner
                 { "[", "Braces"}, { "]", "Braces"}, { "'", "Quotation Mark"}, { "\"", "Quotation Mark"}, { "\\d+", "Constant"}, { "Include", "Inclusion"},
                 {"(", "Braces"}, { ")", "Braces"}, { ";", "semicolon"}
             };
-            String chars = "!\"#&'-/<=>@BCDEILPSTW[\\]abcdefhiklnoprstuw{}~";
             int[,] tranTable = new int[95, 45];
             for (int x = 0; x < 95; x++)
             {
@@ -201,7 +222,6 @@ namespace project_scanner
             tranTable[(int)State.CO, 28] = (int)State.CQ;
             tranTable[(int)State.CQ, 34] = (int)State.CR;
 
-            Boolean b = false;
             int state = 0;
             string word = "";
             string line;
@@ -216,25 +236,28 @@ namespace project_scanner
                     {
                         if (line[i] != ' ')
                         {
-                            if (!char.IsPunctuation(line[i]) && check1(line[i]))
+                            char c = line[i];
+                            if (!char.IsPunctuation(c) && (c < 256 ? check1Lookup[c] : true))
                             {
                                 //0
-                                if (state != -1 && chars.IndexOf(line[i]) != -1)
+                                int charIdx = c < 256 ? charIdxLookup[c] : -1;
+                                if (state != -1 && charIdx != -1)
                                 {
-                                    if (tranTable[state, chars.IndexOf(line[i])] == -1)
+                                    int nextState = tranTable[state, charIdx];
+                                    if (nextState == -1)
                                     {
-                                        word += line[i];
+                                        word += c;
                                         continue;
                                     }
                                     else
                                     {
-                                        state = tranTable[state, chars.IndexOf(line[i])];
-                                        word += line[i];
+                                        state = nextState;
+                                        word += c;
                                     }
                                 }
                                 else
                                 {
-                                    word += line[i];
+                                    word += c;
                                     continue;
                                 }
                             }
