@@ -10,6 +10,22 @@ namespace project_scanner
     class Program
     {
         static int error = 0;
+
+        // O(1) character index lookup table for mapping scanner characters to their state machine column index.
+        private static readonly int[] charIdxLookup = new int[256];
+
+        static Program()
+        {
+            for (int i = 0; i < 256; i++)
+            {
+                charIdxLookup[i] = -1;
+            }
+            string chars = "!\"#&'-/<=>@BCDEILPSTW[\\]abcdefhiklnoprstuw{}~";
+            for (int i = 0; i < chars.Length; i++)
+            {
+                charIdxLookup[chars[i]] = i;
+            }
+        }
         
         public static void func1(string word, int y, Dictionary<string, string> keywords)
         {
@@ -91,7 +107,7 @@ namespace project_scanner
                 { "[", "Braces"}, { "]", "Braces"}, { "'", "Quotation Mark"}, { "\"", "Quotation Mark"}, { "\\d+", "Constant"}, { "Include", "Inclusion"},
                 {"(", "Braces"}, { ")", "Braces"}, { ";", "semicolon"}
             };
-            String chars = "!\"#&'-/<=>@BCDEILPSTW[\\]abcdefhiklnoprstuw{}~";
+            // String chars = "!\"#&'-/<=>@BCDEILPSTW[\\]abcdefhiklnoprstuw{}~";
             int[,] tranTable = new int[95, 45];
             for (int x = 0; x < 95; x++)
             {
@@ -214,27 +230,31 @@ namespace project_scanner
                 {
                     for (int i = 0; i < line.Length; i++)
                     {
-                        if (line[i] != ' ')
+                        char c = line[i];
+                        if (c != ' ')
                         {
-                            if (!char.IsPunctuation(line[i]) && check1(line[i]))
+                            if (!char.IsPunctuation(c) && check1(c))
                             {
                                 //0
-                                if (state != -1 && chars.IndexOf(line[i]) != -1)
+                                // Look up character index in O(1) time
+                                int charIdx = (c < 256) ? charIdxLookup[c] : -1;
+                                if (state != -1 && charIdx != -1)
                                 {
-                                    if (tranTable[state, chars.IndexOf(line[i])] == -1)
+                                    int nextState = tranTable[state, charIdx];
+                                    if (nextState == -1)
                                     {
-                                        word += line[i];
+                                        word += c;
                                         continue;
                                     }
                                     else
                                     {
-                                        state = tranTable[state, chars.IndexOf(line[i])];
-                                        word += line[i];
+                                        state = nextState;
+                                        word += c;
                                     }
                                 }
                                 else
                                 {
-                                    word += line[i];
+                                    word += c;
                                     continue;
                                 }
                             }
