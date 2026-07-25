@@ -1,0 +1,3 @@
+## 2025-02-13 - [Console I/O Masking Optimization Gains]
+**Learning:** In applications with heavy console I/O (like this lexer which formats and prints every token via `Console.WriteLine`), core algorithmic improvements (e.g., O(1) character index lookups replacing linear `chars.IndexOf` scans) can have their overall process-level execution gains masked (resulting in ~5% overall speedup) due to the massive relative overhead of string formatting, allocation, and OS I/O writes.
+**Action:** When profiling/benchmarking in the future, measure core loop execution time separately or temporarily mock/disable high-frequency I/O operations to precisely quantify the algorithmic speedup.
