@@ -1,0 +1,3 @@
+## 2025-03-04 - [Console I/O Bottleneck in High-Density Parsers]
+**Learning:** Console I/O (`Console.WriteLine`) even when redirected to `/dev/null` is an enormous performance bottleneck that dominates execution time. In this C# lexical scanner, processing 200,000 lines of source code makes over 1.25 million calls to `Console.WriteLine`, rendering pure parsing CPU speedups (like $O(1)$ lookup tables) less visible in end-to-end timing.
+**Action:** When benchmarking and profiling hot-path CPU parsing code, compile the application in Release configuration, redirect console output, and measure timings over large datasets or isolate pure parsing loops in dedicated micro-benchmarks to accurately evaluate algorithmic performance improvements.
