@@ -201,7 +201,7 @@ namespace project_scanner
             tranTable[(int)State.CO, 28] = (int)State.CQ;
             tranTable[(int)State.CQ, 34] = (int)State.CR;
 
-            Boolean b = false;
+            // Boolean b = false; // Commented out to prevent CS0219 warning (assigned but never used)
             int state = 0;
             string word = "";
             string line;
@@ -214,27 +214,30 @@ namespace project_scanner
                 {
                     for (int i = 0; i < line.Length; i++)
                     {
-                        if (line[i] != ' ')
+                        char c = line[i];
+                        if (c != ' ')
                         {
-                            if (!char.IsPunctuation(line[i]) && check1(line[i]))
+                            if (!char.IsPunctuation(c) && check1(c))
                             {
                                 //0
-                                if (state != -1 && chars.IndexOf(line[i]) != -1)
+                                // Cache IndexOf result to avoid redundant searches inside this hot path
+                                int charIdx = chars.IndexOf(c);
+                                if (state != -1 && charIdx != -1)
                                 {
-                                    if (tranTable[state, chars.IndexOf(line[i])] == -1)
+                                    if (tranTable[state, charIdx] == -1)
                                     {
-                                        word += line[i];
+                                        word += c;
                                         continue;
                                     }
                                     else
                                     {
-                                        state = tranTable[state, chars.IndexOf(line[i])];
-                                        word += line[i];
+                                        state = tranTable[state, charIdx];
+                                        word += c;
                                     }
                                 }
                                 else
                                 {
-                                    word += line[i];
+                                    word += c;
                                     continue;
                                 }
                             }
