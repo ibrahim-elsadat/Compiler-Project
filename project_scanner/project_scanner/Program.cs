@@ -201,7 +201,7 @@ namespace project_scanner
             tranTable[(int)State.CO, 28] = (int)State.CQ;
             tranTable[(int)State.CQ, 34] = (int)State.CR;
 
-            Boolean b = false;
+            // Boolean b = false; // Unused variable commented out to avoid compiler warnings
             int state = 0;
             string word = "";
             string line;
@@ -214,36 +214,39 @@ namespace project_scanner
                 {
                     for (int i = 0; i < line.Length; i++)
                     {
-                        if (line[i] != ' ')
+                        char c = line[i];
+                        if (c != ' ')
                         {
-                            if (!char.IsPunctuation(line[i]) && check1(line[i]))
+                            if (!char.IsPunctuation(c) && check1(c))
                             {
                                 //0
-                                if (state != -1 && chars.IndexOf(line[i]) != -1)
+                                int charIdx = -1;
+                                if (state != -1 && (charIdx = chars.IndexOf(c)) != -1)
                                 {
-                                    if (tranTable[state, chars.IndexOf(line[i])] == -1)
+                                    int nextState = tranTable[state, charIdx];
+                                    if (nextState == -1)
                                     {
-                                        word += line[i];
+                                        word += c;
                                         continue;
                                     }
                                     else
                                     {
-                                        state = tranTable[state, chars.IndexOf(line[i])];
-                                        word += line[i];
+                                        state = nextState;
+                                        word += c;
                                     }
                                 }
                                 else
                                 {
-                                    word += line[i];
+                                    word += c;
                                     continue;
                                 }
                             }
 
                             else
                             {
-                                if(line[i] == '_')
+                                if(c == '_')
                                 {
-                                    word += line[i];
+                                    word += c;
                                     continue;
                                 }
                                 if (word != "")
@@ -260,9 +263,9 @@ namespace project_scanner
                                     word = "";
                                     if (i != line.Length - 1)
                                     {
-                                        if (check2(line[i], line[i + 1]))
+                                        if (check2(c, line[i + 1]))
                                         {
-                                            word += line[i];
+                                            word += c;
                                             word += line[i + 1];
                                             i += 1;
                                             if (keywords.ContainsKey(word))
@@ -281,7 +284,7 @@ namespace project_scanner
                                         
                                     }
                                     
-                                    word = "" + line[i];
+                                    word = "" + c;
                                     if (keywords.ContainsKey(word))
                                     {
                                         func1(word, y, keywords);
@@ -292,7 +295,7 @@ namespace project_scanner
                                         func2(word, y);
                                         state = 0;
                                     }
-                                    if (line[i] == ';')
+                                    if (c == ';')
                                     {
                                         y+=1;
                                     }
@@ -302,9 +305,9 @@ namespace project_scanner
                                 {
                                     if (i != line.Length - 1)
                                     {
-                                        if (check2(line[i], line[i+1]))
+                                        if (check2(c, line[i+1]))
                                         {
-                                            word += line[i];
+                                            word += c;
                                             word += line[i + 1];
                                             i += 1;
                                             if (keywords.ContainsKey(word))
@@ -321,7 +324,7 @@ namespace project_scanner
                                             continue;
                                         }
                                     }
-                                    word += line[i];
+                                    word += c;
                                     if (keywords.ContainsKey(word))
                                     {
                                         func1(word, y, keywords);
