@@ -201,7 +201,7 @@ namespace project_scanner
             tranTable[(int)State.CO, 28] = (int)State.CQ;
             tranTable[(int)State.CQ, 34] = (int)State.CR;
 
-            Boolean b = false;
+            // Boolean b = false; // commented out to fix warning CS0219
             int state = 0;
             string word = "";
             string line;
@@ -214,27 +214,38 @@ namespace project_scanner
                 {
                     for (int i = 0; i < line.Length; i++)
                     {
-                        if (line[i] != ' ')
+                        char c = line[i];
+                        if (c != ' ')
                         {
-                            if (!char.IsPunctuation(line[i]) && check1(line[i]))
+                            if (!char.IsPunctuation(c) && check1(c))
                             {
                                 //0
-                                if (state != -1 && chars.IndexOf(line[i]) != -1)
+                                if (state != -1)
                                 {
-                                    if (tranTable[state, chars.IndexOf(line[i])] == -1)
+                                    int charIdx = chars.IndexOf(c);
+                                    if (charIdx != -1)
                                     {
-                                        word += line[i];
-                                        continue;
+                                        int nextState = tranTable[state, charIdx];
+                                        if (nextState == -1)
+                                        {
+                                            word += c;
+                                            continue;
+                                        }
+                                        else
+                                        {
+                                            state = nextState;
+                                            word += c;
+                                        }
                                     }
                                     else
                                     {
-                                        state = tranTable[state, chars.IndexOf(line[i])];
-                                        word += line[i];
+                                        word += c;
+                                        continue;
                                     }
                                 }
                                 else
                                 {
-                                    word += line[i];
+                                    word += c;
                                     continue;
                                 }
                             }
